@@ -1,0 +1,53 @@
+# Tier 3 일 배치 수집 설정 (이 파일이 "무엇을 수집하는가"의 SSOT)
+output_root: ./data
+request_sleep_sec: 0.7        # KRX 예의상 요청 간격 (초)
+backfill_start: "2018-01-02"  # 기본 백필 시작일
+
+datasets:
+  # 지수 일봉 — 다른 데이터셋의 거래일 캘린더 역할도 겸함 (가장 먼저 실행됨)
+  index_daily:
+    enabled: true
+    tickers:
+      kospi200: "1028"   # 실행 전 검증: stock.get_index_ticker_name("1028") == '코스피 200'
+      kospi: "1001"
+
+  # 선물 일별 전종목 시세 (월물·스프레드 전부, 주간/야간 행 포함 여부는 백필 후 확인)
+  fut_daily:
+    enabled: true
+    products:
+      k200: "KRDRVFUK2I"   # 코스피200 선물
+      mini: "KRDRVFUMKI"   # 미니 코스피200 선물
+      usd: "KRDRVFUUSD"    # 달러 선물
+
+  # ETF 일봉
+  etf_daily:
+    enabled: true
+    tickers:
+      kodex200: "069500"
+      kodex_lev: "122630"
+      kodex_inv2x: "252670"
+
+  # ETF NAV 괴리율 (V-09의 일별 버전)
+  etf_deviation:
+    enabled: true
+    tickers:
+      kodex200: "069500"
+      kodex_lev: "122630"
+      kodex_inv2x: "252670"
+
+  # 코스피 시장 투자자별 순매수 (거래대금 기준, 현물 수급 프록시)
+  investor_flow_kospi:
+    enabled: true
+    market: "KOSPI"
+    on: "순매수"
+    detail: true
+
+  # 선물 투자자별 수급 / OI 등 pykrx 미지원 화면 — bld 확인 후 활성화
+  # 사용법: data.krx.go.kr에서 해당 통계 화면을 연 뒤, 브라우저 개발자도구
+  # Network 탭에서 getJsonData.cmd 요청의 폼데이터를 보면 bld와 파라미터가 보임.
+  # 날짜 자리는 "{date}" (YYYYMMDD) 플레이스홀더로 적으면 거래일마다 치환됨.
+  krx_custom:
+    fut_investor:
+      enabled: false
+      bld: ""              # 예: dbms/MDC/STAT/standard/MDCSTATxxxxx
+      params: {}           # 예: { trdDd: "{date}", prodId: "KRDRVFUK2I" }
